@@ -142,10 +142,11 @@ def extract_reel_url(text: str) -> Optional[str]:
 async def _try_service(session: aiohttp.ClientSession, service: dict, url: str) -> Optional[bytes]:
     """Attempt one download service. Returns video bytes or None."""
     name = service["name"]
-    if "url_builder" in service:
-        target = service["url_builder"](url)
+    builder = service.get("url_builder") or service.get("url")
+    if callable(builder):
+        target = builder(url)
     else:
-        target = service["url"]
+        target = builder
     headers = service.get("headers", {})
     method = service.get("method", "GET")
 
