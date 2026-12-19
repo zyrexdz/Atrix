@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Byte-compile the package
+        run: python -m compileall -q atrix
+
+      - name: Check every module parses
+        run: |
+          python - <<'PY'
+          import ast
+          import pathlib
+
+          errors = []
+          for path in pathlib.Path("atrix").rglob("*.py"):
+              try:
+                  ast.parse(path.read_text(encoding="utf-8"))
+              except SyntaxError as exc:
+                  errors.append(f"{path}: {exc}")
+
+          if errors:
+              raise SystemExit("\n".join(errors))
+          print("all modules parse")
+          PY
+
+      - name: Check the reels service URLs resolve
+        run: |
+          python - <<'PY'
+          from atrix.integrations import reels
+
+          sample = "https://www.instagram.com/reel/abc/"
+          for service in reels._DOWNLOAD_SERVICES:
+              builder = service.get("url_builder") or service.get("url")
+              if callable(builder):
+                  target = builder(sample)
+              else:
+                  target = builder
+              name = service["name"]
+              assert isinstance(target, str), f"{name} produced {type(target)}"
+              assert target.startswith("http"), target
+          print("all reel services build a URL")
+          PY
