@@ -1,5 +1,7 @@
 # Atrix
 
+[![CI](https://github.com/zyrexdz/Atrix/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zyrexdz/Atrix/actions/workflows/ci.yml)
+
 A Discord bot that talks like your real best friend — not a chatbot. Lowercase, bursts, the right emoji at the right time. Remembers your timezone, your friends, your inside jokes, pings you when it makes sense, and reacts to whatever you throw at it.
 
 Five languages, nine LLM providers, voice messages, image and Reel understanding, memory that actually persists across sessions, and an emotional state that evolves with each conversation. Built because most bots read like bots.
